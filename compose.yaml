@@ -2,10 +2,11 @@ name: timeful
 
 services:
   mongo:
+    container_name: timeful-db
     image: mongo:7
     restart: unless-stopped
     volumes:
-      - mongo_data:/data/db
+      - ./db:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
@@ -14,6 +15,7 @@ services:
       start_period: 10s
 
   frontend:
+    container_name: timeful-frontend
     build:
       context: ./frontend
       target: builder
@@ -22,7 +24,7 @@ services:
         VUE_APP_GOOGLE_CLIENT_ID: ${CLIENT_ID:-}
         VUE_APP_MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
     volumes:
-      - frontend_dist:/app/dist
+      - ./frontend_dist:/app/dist
     command:
       [
         "sh",
@@ -31,19 +33,20 @@ services:
       ]
 
   server:
+    container_name: timeful-server
     build:
       context: ./server
     restart: unless-stopped
     ports:
       - "127.0.0.1:3002:3002"
     env_file:
-      - ./server/.env
+      - .env
     environment:
       MONGODB_URI: mongodb://mongo:27017
       GIN_MODE: release
     volumes:
-      - frontend_dist:/app/frontend/dist:ro
-      - server_logs:/app/logs
+      - ./frontend_dist:/app/frontend/dist:ro
+      - ./server_logs:/app/logs
     depends_on:
       mongo:
         condition: service_healthy
@@ -56,8 +59,3 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-
-volumes:
-  mongo_data:
-  frontend_dist:
-  server_logs:
