@@ -1,12 +1,16 @@
-import posthog from "posthog-js"
-import { getCookieConsent } from "@/utils/cookie_utils"
-
+// Self-hosted build: third-party analytics (PostHog) is disabled entirely.
+// $posthog is stubbed out rather than removed from every call site, so all
+// existing `this.$posthog.capture(...)` / `this.$posthog?.identify(...)`
+// calls throughout the app remain safe no-ops instead of throwing, and no
+// event data is ever sent to any external analytics service.
 export default {
-  install(Vue, options) {
-    Vue.prototype.$posthog = posthog.init(process.env.VUE_APP_POSTHOG_API_KEY, {
-      api_host: "https://e.timeful.app",
-      capture_pageview: false,
-      autocapture: false,
-    })
+  install(Vue) {
+    Vue.prototype.$posthog = {
+      capture() {},
+      identify() {},
+      get_distinct_id() {
+        return "self-hosted"
+      },
+    }
   },
 }

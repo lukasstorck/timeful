@@ -107,7 +107,7 @@ export default new Vuex.Store({
         openNewGroup = false,
         eventOnly = true,
         folderId = null,
-      }
+      },
     ) {
       state.newDialogOptions = {
         show,

@@ -116,8 +116,25 @@
         </v-card>
       </v-dialog>
 
-      <div class="tw-mt-4">
-        <div class="tw-mx-auto tw-max-w-5xl">
+      <div
+        class="tw-mx-auto tw-mt-4 lg:tw-flex lg:tw-items-start lg:tw-justify-center lg:tw-gap-6"
+      >
+        <PubliftAd
+          :showAd="showAds"
+          fuseId="meet_vrec_lhs"
+          class="tw-hidden publift-l:tw-block"
+        >
+          <div
+            class="tw-h-[600px] publift-l:tw-w-[160px] publift-xl:tw-w-[300px]"
+          >
+            <div
+              id="meet_vrec_lhs"
+              data-fuse="meet_vrec_lhs"
+              class="tw-flex tw-items-center tw-justify-center"
+            ></div>
+          </div>
+        </PubliftAd>
+        <div class="tw-mx-auto tw-max-w-5xl tw-flex-1">
           <div v-if="!isSettingSpecificTimes" class="tw-mx-4">
             <!-- Title and copy link -->
             <div class="tw-flex tw-items-center tw-text-black">
@@ -630,6 +647,35 @@ export default {
     ...mapActions(["showError", "showInfo", "getEvents"]),
     ...mapMutations(["setAuthUser"]),
 
+    loadVideoAd() {
+      if (!this.isPhone && this.showAds && this.$refs.videoAdContainer) {
+        const script = document.createElement("script")
+        script.type = "text/javascript"
+        script.src =
+          "https://live.primis.tech/live/liveView.php?s=122130&schain=1.0,1!publift.com,01KF27H3XMWD7H1S0HYBGVB3BR,1"
+        this.$refs.videoAdContainer.appendChild(script)
+      }
+    },
+
+    initFusetag() {
+      console.log("initFusetag called, blockingFuseIds: ", [
+        "meet_vrec_lhs",
+        "meet_vrec_rhs",
+        "meet_incontent",
+        "meet_incontent_md",
+      ])
+      const fusetag = window.fusetag || (window.fusetag = { que: [] })
+      fusetag.que.push(function () {
+        fusetag.pageInit({
+          blockingFuseIds: [
+            "meet_vrec_lhs",
+            "meet_vrec_rhs",
+            "meet_incontent",
+            "meet_incontent_md",
+          ],
+        })
+      })
+    },
 
     /** Show choice dialog if not signed in, otherwise, immediately start editing availability */
     addAvailability() {
@@ -731,6 +777,18 @@ export default {
       processEvent(this.event)
     },
 
+    async checkOwnerPremium() {
+      const ownerId = this.event?.ownerId
+      if (ownerId && ownerId !== guestUserId) {
+        try {
+          const res = await get(`/users/${ownerId}/is-premium`)
+          this.ownerIsPremium = res.isPremium
+        } catch {
+          this.ownerIsPremium = false
+        }
+      }
+      this.ownerPremiumChecked = true
+    },
 
     setAvailabilityAutomatically(calendarType = calendarTypes.GOOGLE) {
       /* Prompts user to sign in when "set availability automatically" button clicked */

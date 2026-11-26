@@ -2,8 +2,6 @@
   <v-avatar
     v-if="user"
     :size="size"
-    :class="{ 'supporter-glow': user.hasPaid }"
-    :style="user.hasPaid ? { '--glow-size': `${glowSize}px` } : {}"
   >
     <img v-if="user.picture" :src="user.picture" referrerpolicy="no-referrer" />
     <v-icon
@@ -53,12 +51,6 @@ export default {
 </script>
 
 <style scoped>
-/* Glowing ring for users who paid for Timeful back when it had a paid tier */
-.supporter-glow {
-  box-shadow: 0 0 0 calc(var(--glow-size) / 2) #29bc68,
-    0 0 var(--glow-size) var(--glow-size) rgba(41, 188, 104, 0.5);
-  animation: supporter-glow-pulse 2.5s ease-in-out infinite;
-}
 
 @keyframes supporter-glow-pulse {
   50% {
